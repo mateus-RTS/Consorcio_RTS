@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTS Partners — Simulador Consórcio</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Ubuntu:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ─── Reset & Base ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --verde:        #3D754E;
+  --verde-dark:   #2e5c3b;
+  --verde-light:  #e8f4ec;
+  --verde-mid:    #5a9468;
+  --preto:        #1A1A1B;
+  --offwhite:     #F9F5EF;
+  --cinza-100:    #f2efe9;
+  --cinza-200:    #e8e3da;
+  --cinza-400:    #b8b0a4;
+  --cinza-600:    #7a7268;
+  --cinza-800:    #3d3830;
+  --azul:         #185FA5;
+  --laranja:      #BA7517;
+  --vermelho:     #9B2335;
+
+  --font-head: 'Montserrat', sans-serif;
+  --font-body: 'Ubuntu', sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-sm: 0 1px 3px rgba(26,26,27,.08), 0 1px 2px rgba(26,26,27,.04);
+  --shadow-md: 0 4px 12px rgba(26,26,27,.10), 0 2px 4px rgba(26,26,27,.06);
+  --shadow-lg: 0 8px 32px rgba(26,26,27,.12), 0 4px 8px rgba(26,26,27,.06);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--offwhite);
+  color: var(--preto);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ─── Layout ─── */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ─── Header ─── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0 24px;
+  border-bottom: 1.5px solid var(--cinza-200);
+  margin-bottom: 40px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-penta {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.header-text h1 {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--preto);
+  letter-spacing: -.3px;
+  line-height: 1.2;
+}
+
+.header-text p {
+  font-size: 12px;
+  color: var(--cinza-600);
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-badge {
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--verde);
+  background: var(--verde-light);
+  border: 1px solid rgba(61,117,78,.2);
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .15s, transform .1s, box-shadow .15s;
+  background: var(--verde);
+  color: #fff;
+  border: 1.5px solid var(--verde);
+  box-shadow: 0 2px 6px rgba(61,117,78,.25);
+}
+.btn-action:hover { background: var(--verde-dark); border-color: var(--verde-dark); }
+.btn-action:active { transform: scale(.97); }
+
+.btn-action-outline {
+  background: #fff;
+  color: var(--preto);
+  border-color: var(--cinza-200);
+  box-shadow: var(--shadow-sm);
+}
+.btn-action-outline:hover { background: var(--cinza-100); border-color: var(--cinza-400); }
+
+/* ─── Modal ─── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,26,27,.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 60px 20px;
+  animation: fadeIn .2s ease;
+}
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--cinza-200);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 500px;
+  animation: slideUp .25s ease;
+}
+@keyframes slideUp { from { transform:translateY(20px); opacity:0 } to { transform:none; opacity:1 } }
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--cinza-200);
+}
+.modal-title {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--preto);
+  letter-spacing: -.2px;
+}
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--cinza-400);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  transition: color .1s;
+}
+.modal-close:hover { color: var(--preto); }
+
+.modal-body { padding: 20px 24px 24px; }
+
+/* ─── Cenário cards ─── */
+.cenario-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-lg);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.cenario-card:hover { border-color: var(--verde); background: var(--verde-light); }
+.cenario-card-info { flex: 1; min-width: 0; }
+.cenario-nome {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--preto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cenario-desc {
+  font-size: 11px;
+  color: var(--cinza-600);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cenario-meta {
+  font-size: 10px;
+  color: var(--cinza-400);
+  margin-top: 4px;
+  font-family: 'Courier New', monospace;
+}
+.cenario-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.cenario-btn {
+  background: none;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-family: var(--font-head);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--cinza-600);
+  transition: background .1s, color .1s, border-color .1s;
+}
+.cenario-btn:hover { background: var(--cinza-100); }
+.cenario-btn.load { color: var(--verde); border-color: rgba(61,117,78,.3); }
+.cenario-btn.load:hover { background: var(--verde-light); }
+.cenario-btn.del { color: var(--vermelho); border-color: rgba(155,35,53,.2); }
+.cenario-btn.del:hover { background: #fdf2f2; }
+
+.cenario-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--cinza-400);
+  font-size: 12px;
+}
+
+/* ─── Toast ─── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  background: var(--preto);
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 20px;
+  z-index: 2000;
+  pointer-events: none;
+  animation: toastIn .3s ease, toastOut .3s ease 2.2s both;
+}
+@keyframes toastIn  { from { opacity:0; transform: translateX(-50%) translateY(10px) } to { opacity:1; transform: translateX(-50%) translateY(0) } }
+@keyframes toastOut { from { opacity:1 } to { opacity:0 } }
+
+/* ─── Print / PDF ─── */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  body { background: #fff !important; }
+
+  .no-print,
+  .header-actions,
+  .btn-calcular,
+  .parcelas-grid,
+  .card,
+  .empty-state,
+  .pgn-btns,
+  .table-footer,
+  #empty-state { display: none !important; }
+
+  .page { max-width: 100%; padding: 0 16px; }
+
+  .header {
+    padding: 16px 0 12px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #1A1A1B;
+  }
+  .header-badge { display: flex !important; }
+
+  .print-header-meta {
+    display: flex !important;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #f2efe9;
+    border: 1px solid #e8e3da;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+  .print-header-meta span { color: #3d3830; }
+  .print-header-meta strong { color: #1A1A1B; font-family: 'Montserrat', sans-serif; }
+
+  .sec-label { margin-top: 18px; margin-bottom: 10px; page-break-after: avoid; }
+
+  .verdict { margin-bottom: 16px; }
+
+  .metrics-grid { grid-template-columns: repeat(6,1fr) !important; gap: 8px; margin-bottom: 16px; }
+  .metric { padding: 10px 12px; border: 1px solid #e8e3da; break-inside: avoid; }
+  .metric-value { font-size: 14px; }
+
+  .charts-row { display: none !important; }
+
+  .table-card { border: 1px solid #e8e3da; break-inside: auto; }
+  .table-card table { font-size: 11px; }
+  .table-card thead th { background: #f2efe9 !important; padding: 6px 10px; font-size: 9px; }
+  .table-card tbody td { padding: 4px 10px; }
+  .table-card tbody tr:nth-child(even) { background: #f9f7f4 !important; }
+  .table-card tbody tr.lance-row td { background: #dceaf7 !important; }
+
+  /* Print all rows — override JS pagination */
+  #tbody-print-all { display: table-row-group !important; }
+
+  .breakeven { font-size: 11px; }
+
+  .print-footer {
+    display: block !important;
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid #e8e3da;
+    font-size: 10px;
+    color: #b8b0a4;
+    font-family: 'Montserrat', sans-serif;
+    text-align: right;
+  }
+}
+
+/* ─── Section label ─── */
+.sec-label {
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cinza-600);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sec-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--cinza-200);
+}
+
+/* ─── Card ─── */
+.card {
+  background: #fff;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+/* ─── Inputs grid ─── */
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 800px) { .inputs-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .inputs-grid { grid-template-columns: 1fr; } }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--cinza-600);
+}
+
+.field input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid var(--cinza-200);
+  border-radius: var(--radius-md);
+  background: var(--offwhite);
+  color: var(--preto);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+.field input:focus {
+  border-color: var(--verde);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(61,117,78,.1);
+}
+
+.field input.invalid { border-color: var(--vermelho); }
+
+.field-hint {
+  font-size: 11px;
+  color: var(--cinza-400);
+  line-height: 1.3;
+}
+
+.parsed-badge {
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  min-height: 16px;
+  color: var(--cinza-400);
+  transition: color .15s;
+}
+.parsed-badge.ok  { color: var(--verde); }
+.parsed-badge.err { color: var(--vermelho); }
+
+/* ─── Parcelas area ─── */
+.parcelas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 620px) { .parcelas-grid { grid-template-columns: 1fr; } }
+
+.parcelas-grid label {
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--cinza-600);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.parcelas-grid textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border: 1.5px solid var(--cinza-200);
+  border-radius: var(--radius-md);
+  background: var(--offwhite);
+  color: var(--preto);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.parcelas-grid textarea:focus {
+  border-color: var(--verde);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(61,117,78,.1);
+}
+
+.preview-box {
+  min-height: 180px;
+  border: 1.5px solid var(--cinza-200);
+  border-radius: var(--radius-md);
+  background: var(--cinza-100);
+  padding: 12px;
+  font-size: 12px;
+  overflow-y: auto;
+}
+
+.preview-box table { width: 100%; border-collapse: collapse; }
+.preview-box td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--cinza-200);
+  color: var(--cinza-800);
+}
+.preview-box td:last-child {
+  text-align: right;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--verde);
+  font-weight: 600;
+}
+.preview-box .preview-footer {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--cinza-400);
+}
+.preview-empty { color: var(--cinza-400); font-size: 12px; padding: 4px 0; }
+
+/* ─── Button ─── */
+.btn-calcular {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--verde);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  height: 46px;
+  padding: 0 32px;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(61,117,78,.3);
+  transition: background .15s, transform .1s, box-shadow .15s;
+  margin-top: 20px;
+}
+.btn-calcular:hover { background: var(--verde-dark); box-shadow: 0 4px 14px rgba(61,117,78,.35); }
+.btn-calcular:active { transform: scale(.98); }
+
+/* ─── Verdict banner ─── */
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px 28px;
+  border-radius: var(--radius-xl);
+  margin-bottom: 20px;
+  border: 1.5px solid;
+  animation: fadeUp .4s ease both;
+}
+
+.verdict.ganho {
+  background: linear-gradient(135deg, #f0f9f2 0%, #e4f2e8 100%);
+  border-color: rgba(61,117,78,.25);
+}
+.verdict.perda {
+  background: linear-gradient(135deg, #fdf2f2 0%, #f8e8e8 100%);
+  border-color: rgba(155,35,53,.2);
+}
+
+.verdict-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.verdict.ganho .verdict-icon { background: rgba(61,117,78,.12); color: var(--verde); }
+.verdict.perda .verdict-icon { background: rgba(155,35,53,.12); color: var(--vermelho); }
+
+.verdict-title {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  letter-spacing: -.2px;
+}
+.verdict.ganho .verdict-title { color: var(--verde-dark); }
+.verdict.perda .verdict-title { color: var(--vermelho); }
+
+.verdict-body {
+  font-size: 13px;
+  color: var(--cinza-800);
+  line-height: 1.6;
+}
+
+.verdict-body strong { font-weight: 600; }
+
+/* ─── Metrics grid ─── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+  animation: fadeUp .4s .1s ease both;
+}
+@media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 500px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.metric {
+  background: #fff;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s, box-shadow .15s;
+}
+.metric:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.metric-label {
+  font-family: var(--font-head);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--cinza-400);
+  margin-bottom: 6px;
+}
+.metric-value {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--preto);
+  letter-spacing: -.3px;
+  line-height: 1.1;
+}
+.metric-sub {
+  font-size: 10px;
+  color: var(--cinza-400);
+  margin-top: 4px;
+}
+.metric.verde .metric-value  { color: var(--verde); }
+.metric.azul  .metric-value  { color: var(--azul); }
+.metric.neg   .metric-value  { color: var(--vermelho); }
+
+/* ─── Charts ─── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+  animation: fadeUp .4s .2s ease both;
+}
+@media (max-width: 640px) { .charts-row { grid-template-columns: 1fr; } }
+
+.chart-card {
+  background: #fff;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-xl);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+.chart-card h3 {
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--cinza-600);
+  margin-bottom: 6px;
+}
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--cinza-600);
+}
+.leg-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chart-wrap { position: relative; width: 100%; height: 220px; }
+
+/* ─── Table ─── */
+.table-card {
+  background: #fff;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  animation: fadeUp .4s .3s ease both;
+}
+
+.table-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+.table-card thead th {
+  background: var(--cinza-100);
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--font-head);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--cinza-600);
+  border-bottom: 1.5px solid var(--cinza-200);
+}
+.table-card tbody tr { transition: background .1s; }
+.table-card tbody tr:nth-child(even) { background: var(--cinza-100); }
+.table-card tbody tr:hover { background: var(--verde-light); }
+.table-card tbody tr.lance-row td { background: rgba(24,95,165,.06); }
+.table-card tbody td {
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--cinza-200);
+  color: var(--preto);
+}
+.td-num {
+  text-align: right;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+}
+.td-verde { color: var(--verde); font-weight: 600; }
+.td-neg   { color: var(--vermelho); }
+.td-muted { color: var(--cinza-400); }
+
+.tag {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.tag-pre  { background: var(--cinza-100); color: var(--cinza-600); }
+.tag-lance { background: #dceaf7; color: #0C447C; }
+.tag-pos  { background: var(--verde-light); color: var(--verde-dark); }
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 1.5px solid var(--cinza-200);
+  background: var(--cinza-100);
+}
+.table-footer span {
+  font-size: 11px;
+  color: var(--cinza-600);
+}
+.pgn-btns { display: flex; gap: 8px; }
+.pgn-btn {
+  background: #fff;
+  border: 1px solid var(--cinza-200);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  cursor: pointer;
+  color: var(--preto);
+  transition: background .1s, border-color .1s;
+}
+.pgn-btn:hover { background: var(--offwhite); border-color: var(--cinza-400); }
+.pgn-btn:disabled { opacity: .3; cursor: default; }
+
+/* ─── Empty state ─── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--cinza-400);
+}
+.empty-state svg { margin-bottom: 12px; opacity: .4; }
+.empty-state p { font-size: 14px; }
+
+/* ─── Breakeven banner ─── */
+.breakeven {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  background: rgba(186,117,23,.08);
+  border: 1px solid rgba(186,117,23,.2);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--laranja);
+  font-weight: 500;
+}
+
+/* ─── Animations ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card { animation: fadeUp .35s ease both; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <svg class="logo-penta" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="20,3 37,13 37,27 20,37 3,27 3,13" fill="#3D754E" opacity=".12" stroke="#3D754E" stroke-width="1.5"/>
+        <polygon points="20,9 30,15 30,25 20,31 10,25 10,15" fill="#3D754E" opacity=".35"/>
+        <polygon points="20,15 26,18.5 26,23.5 20,27 14,23.5 14,18.5" fill="#3D754E"/>
+      </svg>
+      <div class="header-text">
+        <h1>Simulador de Consórcio</h1>
+        <p>À vista ou consórcio? Análise de fluxo financeiro</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-action" id="btn-salvar" title="Salvar simulação">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Salvar
+      </button>
+      <button class="btn-action btn-action-outline" id="btn-pdf" title="Exportar PDF">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        PDF
+      </button>
+      <div class="header-badge">RTS Partners</div>
+    </div>
+  </header>
+
+  <!-- Modal Salvar -->
+  <div class="modal-overlay" id="modal-salvar" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Salvar simulação</span>
+        <button class="modal-close" id="modal-close-salvar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Nome do cliente</label>
+          <input id="save-cliente" type="text" placeholder="ex: João Silva" autocomplete="off">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>Descrição / observação</label>
+          <input id="save-desc" type="text" placeholder="ex: Carta 1,8M – cenário conservador" autocomplete="off">
+        </div>
+        <button class="btn-calcular" id="btn-confirmar-salvar" style="margin-top:16px;width:100%;justify-content:center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+          Confirmar e salvar
+        </button>
+
+        <div id="cenarios-salvos-wrap" style="margin-top:24px;display:none">
+          <div class="sec-label" style="margin-bottom:10px">Simulações salvas</div>
+          <div id="cenarios-lista"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parâmetros -->
+  <div class="sec-label">Parâmetros</div>
+  <div class="card">
+    <div class="inputs-grid">
+      <div class="field">
+        <label>Valor da carta R$</label>
+        <input id="i-carta" type="text" placeholder="1.851.983,28" autocomplete="off">
+        <span class="parsed-badge" id="pv-carta"></span>
+        <span class="field-hint">Capital aplicado = valor do crédito</span>
+      </div>
+      <div class="field">
+        <label>Valor do lance R$</label>
+        <input id="i-lance" type="text" placeholder="1.115.293,58" autocomplete="off">
+        <span class="parsed-badge" id="pv-lance"></span>
+        <span class="field-hint">Desembolso no mês da contemplação</span>
+      </div>
+      <div class="field">
+        <label>Mês do lance</label>
+        <input id="i-mes" type="text" placeholder="6" autocomplete="off">
+        <span class="parsed-badge" id="pv-mes"></span>
+        <span class="field-hint">Campo H2 da planilha</span>
+      </div>
+      <div class="field">
+        <label>Taxa aplicação líquida % a.a.</label>
+        <input id="i-taxa" type="text" placeholder="13,5" autocomplete="off">
+        <span class="parsed-badge" id="pv-taxa"></span>
+        <span class="field-hint">CDI líquido do capital aplicado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parcelas -->
+  <div class="sec-label">Tabela de Parcelas</div>
+  <div class="card">
+    <div class="parcelas-grid">
+      <div>
+        <label>Cole o texto da plataforma</label>
+        <textarea id="txt-p" placeholder="Novo formato:
+1ª a 8ª parcelaR$ 19.356,49
+9ª a 12ª parcelaR$ 9.222,79
+
+Formato antigo:
+1ª a 8ª parcela:
+19.356,49"></textarea>
+      </div>
+      <div>
+        <label>Preview interpretado</label>
+        <div class="preview-box" id="prev-p">
+          <span class="preview-empty">Cole o texto ao lado para ver o preview…</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn-calcular" id="btn-calc">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      Calcular
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div id="results" style="display:none">
+
+    <!-- Print-only metadata block -->
+    <div class="print-header-meta" style="display:none" id="print-meta"></div>
+
+    <!-- Verdict -->
+    <div id="verdict-box"></div>
+
+    <!-- Metrics -->
+    <div class="sec-label">Resumo</div>
+    <div class="metrics-grid" id="metrics-grid"></div>
+
+    <!-- Charts -->
+    <div class="sec-label">Evolução</div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Saldo aplicado ao longo do tempo</h3>
+        <div class="chart-legend">
+          <span><span class="leg-dot" style="background:#3D754E"></span>Saldo remanescente</span>
+          <span><span class="leg-dot" style="background:#185FA5;opacity:.5"></span>Referência zero (à vista)</span>
+        </div>
+        <div class="chart-wrap"><canvas id="ch-s"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Parcela mensal ao longo do tempo</h3>
+        <div class="chart-legend">
+          <span><span class="leg-dot" style="background:#BA7517"></span>Parcela paga</span>
+        </div>
+        <div class="chart-wrap"><canvas id="ch-p"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="sec-label">Fluxo mês a mês</div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52px">#</th>
+            <th style="width:22%">Parcela R$</th>
+            <th style="width:28%">Saldo aplicado C</th>
+            <th style="width:28%">Custo opp. acum. D</th>
+            <th>Evento</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <!-- Print: all rows, hidden on screen -->
+        <tbody id="tbody-print" style="display:none"></tbody>
+      </table>
+      <div class="table-footer no-print">
+        <span id="pg-info"></span>
+        <div class="pgn-btns">
+          <button class="pgn-btn" id="btn-prev">← Anterior</button>
+          <button class="pgn-btn" id="btn-next">Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Print footer -->
+    <div class="print-footer" style="display:none">
+      Documento gerado por RTS Partners — Simulador de Consórcio &nbsp;·&nbsp; <span id="print-date"></span>
+    </div>
+
+  </div>
+
+  <!-- Empty -->
+  <div id="empty-state" class="empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <p>Preencha os parâmetros e cole as parcelas para simular</p>
+  </div>
+
+</div>
+
+<script>
+// ─── Helpers ───────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const br = (v, d=2) => v == null || isNaN(v) ? '—'
+  : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pp  = v => (v * 100).toFixed(4) + '%';
+const paa = v => (v * 100).toFixed(2) + '% a.a.';
+
+function parseBR(s) {
+  if (!s) return NaN;
+  s = s.trim();
+  if (s.includes(',')) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+  return parseFloat(s.replace(/[^\d.]/g, ''));
+}
+
+// ─── Live parsed preview under each input ──────────────────
+function livePreview(inputId, pvId, isInt) {
+  $(inputId).addEventListener('input', () => {
+    const raw = $(inputId).value.trim();
+    const pv  = $(pvId);
+    if (!raw) { pv.textContent = ''; pv.className = 'parsed-badge'; return; }
+    const val = isInt ? parseInt(raw) : parseBR(raw);
+    if (isNaN(val)) {
+      pv.textContent = 'valor inválido'; pv.className = 'parsed-badge err';
+      $(inputId).classList.add('invalid');
+    } else {
+      pv.textContent = '→ ' + (isInt ? val : br(val));
+      pv.className = 'parsed-badge ok';
+      $(inputId).classList.remove('invalid');
+    }
+  });
+}
+livePreview('i-carta', 'pv-carta', false);
+livePreview('i-lance', 'pv-lance', false);
+livePreview('i-mes',   'pv-mes',   true);
+livePreview('i-taxa',  'pv-taxa',  false);
+
+// ─── Faixas parser ─────────────────────────────────────────
+function parseFaixas(txt) {
+  const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+  const res = [];
+  const rM = /(\d+)[ªº°]?\s*a\s*(\d+)[ªº°]?\s*parcela\s*R\$\s*([\d.,]+)/i;
+  const rD = /(\d+)[ªº°]?\s*a\s*(\d+)[ªº°]?\s*parcela/i;
+  const rV = /^R?\$?\s*([\d.,]+)$/i;
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    const mM = l.match(rM);
+    if (mM) {
+      res.push({ pf: parseInt(mM[2]), val: parseFloat(mM[3].replace(/\./g,'').replace(',','.')) });
+      i++; continue;
+    }
+    const mD = l.match(rD);
+    if (mD && i + 1 < lines.length) {
+      const mV = lines[i+1].match(rV);
+      if (mV) {
+        res.push({ pf: parseInt(mD[2]), val: parseFloat(mV[1].replace(/\./g,'').replace(',','.')) });
+        i += 2; continue;
+      }
+    }
+    i++;
+  }
+  return res;
+}
+
+function expand(faixas) {
+  const r = []; let prev = 0;
+  for (const f of faixas) {
+    for (let j = 0; j < f.pf - prev; j++) r.push({ n: prev+j+1, b: f.val });
+    prev = f.pf;
+  }
+  return r;
+}
+
+$('txt-p').addEventListener('input', updatePreview);
+function updatePreview() {
+  const faixas = parseFaixas($('txt-p').value);
+  const el = $('prev-p');
+  if (!faixas.length) {
+    el.innerHTML = '<span class="preview-empty">Nenhuma faixa reconhecida ainda…</span>';
+    return;
+  }
+  let prev = 0, html = '<table>';
+  for (const f of faixas) {
+    const n = f.pf - prev;
+    html += `<tr><td>${prev+1}ª – ${f.pf}ª &nbsp;(${n}x)</td><td>${br(f.val)}</td></tr>`;
+    prev = f.pf;
+  }
+  html += '</table>';
+  html += `<p class="preview-footer">${faixas.length} faixa(s) &nbsp;·&nbsp; ${prev} parcelas no total</p>`;
+  el.innerHTML = html;
+}
+
+// ─── State ─────────────────────────────────────────────────
+let rows = [], curPg = 0, H_global = 1;
+const PG = 30;
+let chS = null, chP = null;
+
+// ─── Calcular ──────────────────────────────────────────────
+$('btn-calc').addEventListener('click', calcular);
+
+function calcular() {
+  const carta  = parseBR($('i-carta').value);
+  const lance  = parseBR($('i-lance').value);
+  const H      = parseInt($('i-mes').value.trim());
+  const taxaAA = parseBR($('i-taxa').value) / 100;
+
+  if ([carta, lance, taxaAA].some(v => isNaN(v) || v <= 0) || isNaN(H) || H <= 0) {
+    alert('Preencha todos os parâmetros.\nUse vírgula como decimal: ex. 13,5');
+    return;
+  }
+  const faixas = parseFaixas($('txt-p').value);
+  if (!faixas.length) { alert('Cole as parcelas antes de calcular.'); return; }
+
+  const parcelas = expand(faixas);
+  const N = parcelas.length;
+  if (H > N) { alert(`Mês do lance (${H}) maior que total de parcelas (${N}).`); return; }
+
+  const k = Math.pow(1 + taxaAA, 1/12) - 1;
+  H_global = H;
+  rows = [];
+
+  /*
+   * Lógica fiel à planilha original (sim1 / sim2):
+   * – Col D: acumula parcelas 1..H-1  →  D[n] = (D[n-1]+B[n])*(1+K)
+   * – Col C: começa na parcela H
+   *     C[H]   = Carta − Lance − B[H] − D[H-1]*(1+K)
+   *     C[n>H] = C[n-1]*(1+K) − B[n]
+   */
+  for (let i = 0; i < N; i++) {
+    const n = i + 1, b = parcelas[i].b;
+    let d = null, c = null;
+    if (n < H) {
+      const dPrev = n === 1 ? 0 : rows[i-1].d;
+      d = (dPrev + b) * (1 + k);
+    }
+    if (n === H) {
+      const dAnt = H > 1 ? rows[i-1].d : 0;
+      c = carta - lance - b - dAnt * (1 + k);
+    } else if (n > H) {
+      c = rows[i-1].c * (1 + k) - b;
+    }
+    rows.push({ n, b, d, c });
+  }
+
+  const saldo     = rows[N-1].c;
+  const rel       = saldo / carta;
+  const anual     = Math.pow(1 + rel, 12 / N) - 1;
+  const totalPago = rows.reduce((s, r) => s + r.b, 0) + lance;
+  const eco       = carta - totalPago;
+
+  // Break-even: qual taxa tornaria saldo = 0?
+  const be = calcBreakEven(carta, lance, H, parcelas);
+
+  renderVerdict(saldo, rel, anual, N, be);
+  renderMetrics(saldo, rel, anual, totalPago, eco, k, N);
+  renderCharts();
+  curPg = 0;
+  renderTabela();
+
+  $('empty-state').style.display = 'none';
+  $('results').style.display = 'block';
+  $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── Break-even bisection ───────────────────────────────────
+function calcBreakEven(carta, lance, H, parcelas) {
+  const N = parcelas.length;
+  function saldoFinal(taxaAA) {
+    const k = Math.pow(1 + taxaAA, 1/12) - 1;
+    let d = 0, c = null;
+    for (let i = 0; i < N; i++) {
+      const n = i + 1, b = parcelas[i].b;
+      if (n < H)       d = (d + b) * (1 + k);
+      else if (n === H) c = carta - lance - b - d * (1 + k);
+      else              c = c * (1 + k) - b;
+    }
+    return c;
+  }
+  // Se saldo já positivo na taxa zero, não há break-even relevante
+  if (saldoFinal(0) >= 0) return null;
+  // Bissecção entre 0 e 50% a.a.
+  let lo = 0, hi = 0.5;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (saldoFinal(mid) < 0) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// ─── Render verdict ────────────────────────────────────────
+function renderVerdict(saldo, rel, anual, N, be) {
+  const pos = saldo >= 0;
+  const beStr = be != null
+    ? `<div class="breakeven">Taxa de break-even: ${(be*100).toFixed(2)}% a.a. — acima disso o consórcio passa a ser vantajoso</div>`
+    : '';
+  $('verdict-box').innerHTML = `
+    <div class="verdict ${pos ? 'ganho' : 'perda'}">
+      <div class="verdict-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          ${pos
+            ? '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'
+            : '<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>'}
+        </svg>
+      </div>
+      <div>
+        <div class="verdict-title">${pos ? 'Consórcio é vantajoso vs compra à vista' : 'Consórcio não é vantajoso vs compra à vista'}</div>
+        <div class="verdict-body">
+          Ao final das <strong>${N} parcelas</strong>, o saldo remanescente na aplicação é <strong>${br(saldo)}</strong>
+          — equivale a <strong>${paa(anual)}</strong> de retorno anual sobre a carta.
+          ${pos
+            ? 'Quem compra à vista fica com R$&nbsp;0 em caixa.'
+            : 'A aplicação não cobre todos os desembolsos nessa taxa; compra à vista preserva mais capital.'}
+        </div>
+        ${beStr}
+      </div>
+    </div>`;
+}
+
+// ─── Render metrics ────────────────────────────────────────
+function renderMetrics(saldo, rel, anual, totalPago, eco, k, N) {
+  const cards = [
+    { l: 'Saldo final',        v: br(saldo),     s: `C[${N}]`,                cls: saldo >= 0 ? 'verde' : 'neg' },
+    { l: 'Total desembolsado', v: br(totalPago), s: 'lance + parcelas',       cls: '' },
+    { l: 'Economia vs à vista',v: br(eco),       s: 'carta − total pago',     cls: eco >= 0 ? 'verde' : 'neg' },
+    { l: 'Ganho s/ carta',     v: pp(rel),       s: 'saldo / carta',          cls: rel >= 0 ? 'verde' : 'neg' },
+    { l: 'Retorno anual',      v: paa(anual),    s: `base ${N} meses`,        cls: anual >= 0 ? 'verde' : 'neg' },
+    { l: 'CDI mensal equiv.',  v: pp(k),         s: 'taxa mensal aplicação',  cls: 'azul' },
+  ];
+  $('metrics-grid').innerHTML = cards.map(c => `
+    <div class="metric ${c.cls}">
+      <div class="metric-label">${c.l}</div>
+      <div class="metric-value">${c.v}</div>
+      <div class="metric-sub">${c.s}</div>
+    </div>`).join('');
+}
+
+// ─── Render charts ─────────────────────────────────────────
+function renderCharts() {
+  const labels = rows.map(r => `${r.n}`);
+  const gc = 'rgba(26,26,27,.05)', tc = 'rgba(26,26,27,.4)';
+  const fmtR = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + 'R$' + (a >= 1e6 ? (a/1e6).toFixed(1)+'M' : a >= 1e3 ? (a/1e3).toFixed(0)+'k' : a.toFixed(0)); };
+  const fmtB = v => 'R$' + (v >= 1e3 ? (v/1e3).toFixed(0)+'k' : v.toFixed(0));
+  const base = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      backgroundColor: '#fff', titleColor: '#1A1A1B', bodyColor: '#7a7268',
+      borderColor: '#e8e3da', borderWidth: 1, padding: 10, cornerRadius: 8,
+      callbacks: { label: ctx => ' ' + br(ctx.parsed.y) }
+    }},
+    elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: .35 } }
+  };
+  const scl = fmt => ({
+    x: { ticks: { color: tc, font: { size: 10, family: "'Ubuntu', sans-serif" }, maxTicksLimit: 10, autoSkip: true }, grid: { color: gc } },
+    y: { ticks: { color: tc, font: { size: 10, family: "'Ubuntu', sans-serif" }, callback: fmt }, grid: { color: gc } }
+  });
+
+  if (chS) chS.destroy();
+  chS = new Chart($('ch-s'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { data: rows.map(r => r.c), borderColor: '#3D754E', backgroundColor: 'rgba(61,117,78,.08)', fill: true, borderWidth: 2, spanGaps: true },
+      { data: Array(rows.length).fill(0), borderColor: '#185FA5', borderWidth: 1.5, borderDash: [5,4], backgroundColor: 'transparent', fill: false, pointRadius: 0 }
+    ]},
+    options: { ...base, scales: scl(fmtR) }
+  });
+
+  if (chP) chP.destroy();
+  chP = new Chart($('ch-p'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { data: rows.map(r => r.b), borderColor: '#BA7517', backgroundColor: 'rgba(186,117,23,.07)', fill: true, borderWidth: 2 }
+    ]},
+    options: { ...base, scales: scl(fmtB) }
+  });
+}
+
+// ─── Render table ───────────────────────────────────────────
+function renderTabela() {
+  const total = rows.length, start = curPg * PG, end = Math.min(start + PG, total);
+  $('tbody').innerHTML = rows.slice(start, end).map(r => {
+    const isL = r.n === H_global;
+    const tag = r.n < H_global
+      ? '<span class="tag tag-pre">pré-lance</span>'
+      : isL
+        ? '<span class="tag tag-lance">lance</span>'
+        : '<span class="tag tag-pos">pós-lance</span>';
+    const cCls = r.c == null ? 'td-num td-muted' : r.c < 0 ? 'td-num td-neg' : 'td-num td-verde';
+    return `<tr class="${isL ? 'lance-row' : ''}">
+      <td class="td-num${isL ? ' td-verde' : ''}">${r.n}</td>
+      <td class="td-num">${br(r.b)}</td>
+      <td class="${cCls}">${r.c != null ? br(r.c) : '—'}</td>
+      <td class="${r.d != null ? 'td-num' : 'td-num td-muted'}">${r.d != null ? br(r.d) : '—'}</td>
+      <td>${tag}</td>
+    </tr>`;
+  }).join('');
+  $('pg-info').textContent = `${start+1}–${end} de ${total} parcelas`;
+  $('btn-prev').disabled = curPg === 0;
+  $('btn-next').disabled = end >= total;
+}
+
+$('btn-prev').addEventListener('click', () => { curPg--; renderTabela(); });
+$('btn-next').addEventListener('click', () => { curPg++; renderTabela(); });
+
+// ─── Toast ──────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ─── Salvar simulação ───────────────────────────────────────
+const STORAGE_KEY = 'rts_consorcio_cenarios';
+
+function getCenarios() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveCenarios(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+// Abre modal e lista cenários
+$('btn-salvar').addEventListener('click', () => {
+  if (!rows.length) { showToast('Calcule uma simulação antes de salvar'); return; }
+  $('save-cliente').value = '';
+  $('save-desc').value = '';
+  renderCenariosList();
+  $('modal-salvar').style.display = 'flex';
+  setTimeout(() => $('save-cliente').focus(), 80);
+});
+
+$('modal-close-salvar').addEventListener('click', () => {
+  $('modal-salvar').style.display = 'none';
+});
+
+$('modal-salvar').addEventListener('click', e => {
+  if (e.target === $('modal-salvar')) $('modal-salvar').style.display = 'none';
+});
+
+$('btn-confirmar-salvar').addEventListener('click', () => {
+  const nome = $('save-cliente').value.trim();
+  const desc = $('save-desc').value.trim();
+  if (!nome) { $('save-cliente').focus(); showToast('Informe o nome do cliente'); return; }
+
+  const cenario = {
+    id: Date.now(),
+    nome,
+    desc,
+    data: new Date().toLocaleDateString('pt-BR'),
+    params: {
+      carta:  $('i-carta').value,
+      lance:  $('i-lance').value,
+      mes:    $('i-mes').value,
+      taxa:   $('i-taxa').value,
+      parc:   $('txt-p').value,
+    },
+    resultado: {
+      saldoFinal:  rows[rows.length - 1].c,
+      totalPago:   rows.reduce((s,r) => s+r.b, 0) + parseBR($('i-lance').value),
+      nParcelas:   rows.length,
+    }
+  };
+
+  const list = getCenarios();
+  list.unshift(cenario);
+  saveCenarios(list);
+  renderCenariosList();
+  showToast(`"${nome}" salvo com sucesso`);
+  $('save-cliente').value = '';
+  $('save-desc').value = '';
+});
+
+function renderCenariosList() {
+  const list = getCenarios();
+  const wrap = $('cenarios-salvos-wrap');
+  const ul   = $('cenarios-lista');
+
+  if (!list.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+
+  ul.innerHTML = list.map(c => `
+    <div class="cenario-card">
+      <div class="cenario-card-info">
+        <div class="cenario-nome">${c.nome}</div>
+        ${c.desc ? `<div class="cenario-desc">${c.desc}</div>` : ''}
+        <div class="cenario-meta">
+          Carta ${br(parseBR(c.params.carta))} &nbsp;·&nbsp;
+          Lance ${br(parseBR(c.params.lance))} &nbsp;·&nbsp;
+          Mês ${c.params.mes} &nbsp;·&nbsp;
+          ${c.params.taxa}% a.a. &nbsp;·&nbsp;
+          Saldo final: ${br(c.resultado.saldoFinal)} &nbsp;·&nbsp;
+          ${c.data}
+        </div>
+      </div>
+      <div class="cenario-actions">
+        <button class="cenario-btn load" onclick="carregarCenario(${c.id})">Carregar</button>
+        <button class="cenario-btn del" onclick="deletarCenario(${c.id})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+window.carregarCenario = function(id) {
+  const c = getCenarios().find(x => x.id === id);
+  if (!c) return;
+  $('i-carta').value = c.params.carta;
+  $('i-lance').value = c.params.lance;
+  $('i-mes').value   = c.params.mes;
+  $('i-taxa').value  = c.params.taxa;
+  $('txt-p').value   = c.params.parc;
+  // Trigger live previews
+  ['i-carta','i-lance','i-mes','i-taxa'].forEach(id => {
+    const ev = new Event('input'); $(id).dispatchEvent(ev);
+  });
+  updatePreview();
+  $('modal-salvar').style.display = 'none';
+  calcular();
+  showToast(`Simulação de "${c.nome}" carregada`);
+};
+
+window.deletarCenario = function(id) {
+  const list = getCenarios().filter(x => x.id !== id);
+  saveCenarios(list);
+  renderCenariosList();
+  showToast('Simulação excluída');
+};
+
+// ─── Exportar PDF ────────────────────────────────────────────
+$('btn-pdf').addEventListener('click', exportarPDF);
+
+function exportarPDF() {
+  if (!rows.length) { showToast('Calcule uma simulação antes de exportar'); return; }
+
+  // 1. Preenche bloco de metadados visível só no print
+  $('print-meta').innerHTML = `
+    <span><strong>Carta:</strong> ${$('i-carta').value}</span>
+    <span><strong>Lance:</strong> ${$('i-lance').value}</span>
+    <span><strong>Mês do lance:</strong> ${$('i-mes').value}</span>
+    <span><strong>Taxa aplicação:</strong> ${$('i-taxa').value}% a.a.</span>
+    <span><strong>Total de parcelas:</strong> ${rows.length}</span>
+    <span><strong>Emitido em:</strong> ${new Date().toLocaleDateString('pt-BR')}</span>`;
+  $('print-meta').style.display = 'flex';
+
+  // 2. Renderiza tabela completa no tbody-print (sem paginação)
+  const tBodyPrint = $('tbody-print');
+  tBodyPrint.innerHTML = rows.map(r => {
+    const isL = r.n === H_global;
+    const tag = r.n < H_global
+      ? '<span class="tag tag-pre">pré-lance</span>'
+      : isL
+        ? '<span class="tag tag-lance">lance</span>'
+        : '<span class="tag tag-pos">pós-lance</span>';
+    const cCls = r.c == null ? 'td-num td-muted' : r.c < 0 ? 'td-num td-neg' : 'td-num td-verde';
+    return `<tr class="${isL ? 'lance-row' : ''}">
+      <td class="td-num${isL ? ' td-verde' : ''}">${r.n}</td>
+      <td class="td-num">${br(r.b)}</td>
+      <td class="${cCls}">${r.c != null ? br(r.c) : '—'}</td>
+      <td class="${r.d != null ? 'td-num' : 'td-num td-muted'}">${r.d != null ? br(r.d) : '—'}</td>
+      <td>${tag}</td>
+    </tr>`;
+  }).join('');
+  tBodyPrint.style.display = 'table-row-group';
+
+  // 3. Preenche data no footer
+  $('print-date').textContent = new Date().toLocaleString('pt-BR');
+
+  // 4. Esconde tbody paginado, mostra o completo
+  $('tbody').style.display = 'none';
+
+  // 5. Print
+  window.print();
+
+  // 6. Restaura estado
+  $('tbody').style.display = '';
+  tBodyPrint.style.display = 'none';
+  $('print-meta').style.display = 'none';
+}
+</script>
+</body>
+</html>
